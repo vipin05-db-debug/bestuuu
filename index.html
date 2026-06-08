@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Surprise for You!</title>
+<style>
+    /* Reset */
+    html, body {
+        height: 100%; margin: 0; padding: 0; overflow: hidden;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    /* MEDIUM Yellow Checkered Background */
+    body {
+        background-color: #ffffff; 
+        background-image: 
+            repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(255, 230, 0, 0.45) 30px, rgba(255, 230, 0, 0.45) 60px),
+            repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(255, 230, 0, 0.45) 30px, rgba(255, 230, 0, 0.45) 60px);
+        display: flex; justify-content: center; align-items: center;
+    }
+
+    /* --- 6 EXACT WALKERS (Mapped to your Red Circles) --- */
+    .walker { position: absolute; z-index: 5; }
+    
+    /* Safely positioned at the red circle marks */
+    .walker-1 { top: 12vh; left: 15vw; animation: walkIn 3s forwards ease-out; }  /* Top Left */
+    .walker-2 { top: 25vh; right: 20vw; animation: walkIn 3.5s forwards ease-out; } /* Top Right */
+    .walker-3 { top: 40vh; left: 8vw; animation: walkIn 3.2s forwards ease-out; }   /* Mid Left */
+    .walker-4 { top: 52vh; right: 12vw; animation: walkIn 3.8s forwards ease-out; } /* Mid Right */
+    .walker-5 { top: 78vh; left: 15vw; animation: walkIn 3s forwards ease-out; }  /* Bottom Left */
+    .walker-6 { top: 82vh; right: 35vw; animation: walkIn 3.5s forwards ease-out; } /* Bottom Mid-Right */
+
+    .small-sticker {
+        width: 45px; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+        animation: giggleWobble 0.6s infinite alternate; 
+    }
+
+    /* --- SCENE 1: MAIN MENU --- */
+    #scene-1 {
+        display: flex; flex-direction: column; align-items: center; 
+        z-index: 10; text-align: center; width: 90%;
+        transition: opacity 0.5s ease;
+    }
+
+    .main-sticker {
+        width: 220px; max-width: 80%;
+        margin-bottom: 5px; 
+        filter: drop-shadow(0 8px 12px rgba(0,0,0,0.3));
+        animation: popIn 1s ease-out forwards;
+    }
+
+    .title {
+        font-size: 1.8rem; color: #ff4081; 
+        background: rgba(255,255,255,0.9);
+        padding: 10px 20px; border-radius: 20px; margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); line-height: 1.3;
+    }
+
+    .btn {
+        padding: 15px 35px; font-size: 1.3rem; font-weight: bold;
+        background: #ff4081; color: white; border: none; border-radius: 50px; 
+        box-shadow: 0 5px 15px rgba(255,64,129,0.4); cursor: pointer;
+        animation: pulse 2s infinite;
+    }
+
+    /* --- SCENE 2 & 3 CONTAINER --- */
+    #scene-container {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        display: none; justify-content: center; align-items: center; z-index: 20;
+    }
+
+    /* SCENE 2: The White Container */
+    .blur-square {
+        width: 80%; height: 350px; max-width: 350px;
+        background: rgba(255, 255, 255, 0.85); 
+        box-shadow: 0 0 50px 40px rgba(255, 255, 255, 0.85);
+        border-radius: 15px;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        position: relative;
+    }
+
+    .floating-text {
+        font-size: 1.5rem; color: #d81b60; font-weight: bold; text-align: center;
+        margin-bottom: 30px;
+        animation: dropToCenter 1.5s ease-out forwards;
+    }
+
+    .gift-btn {
+        opacity: 0; margin-top: 20px;
+        animation: fadeInDelay 0.5s forwards 1.5s; 
+    }
+
+    /* SCENE 3: The Gift View */
+    #gift-view {
+        display: none; flex-direction: column; align-items: center; text-align: center;
+        animation: popIn 0.8s ease-out; z-index: 25; width: 90%;
+    }
+
+    .gift-img { width: 250px; margin-bottom: 20px; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.2)); }
+    
+    .promise-text {
+        font-size: 1.6rem; color: #c2185b; font-weight: bold;
+        background: rgba(255,255,255,0.9); padding: 15px 20px; border-radius: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .simple-tap {
+        margin-top: 25px; color: white; font-size: 1.8rem; font-weight: bold;
+        font-family: 'Georgia', serif; text-shadow: 0px 2px 5px rgba(0,0,0,0.4); 
+        cursor: pointer; animation: pulse 1.5s infinite;
+    }
+
+    /* --- SCENE 4: SCOOTY --- */
+    #scene-4 {
+        display: none; position: absolute; width: 100%; height: 100%; 
+        flex-direction: column; justify-content: center; align-items: center; z-index: 30;
+    }
+
+    #scooty-wrapper {
+        position: absolute;
+        top: 35vh;
+        left: -200px;
+    }
+
+    /* The image tag for your custom scooty */
+    #scooty-wrapper img { 
+        width: 150px; 
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3)); 
+    }
+
+    #scooty-text {
+        opacity: 0;
+        margin-top: 150px; 
+        font-size: 1.8rem; color: #ff4081; font-weight: bold; 
+        background: rgba(255,255,255,0.9); padding: 10px 25px; 
+        border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    /* --- KEYFRAMES --- */
+    @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes walkIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes giggleWobble { 0% { transform: translateY(0) rotate(-20deg); } 50% { transform: translateY(-15px) rotate(0deg); } 100% { transform: translateY(0) rotate(20deg); } }
+    @keyframes dropToCenter { 0% { transform: translateY(-120px); opacity: 0; } 80% { transform: translateY(10px); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeInDelay { to { opacity: 1; } }
+
+    /* Scooty Animations */
+    .drive-pass { animation: driveAcross 1.5s linear forwards; }
+    .drive-stop { animation: driveToCenter 1.5s ease-out forwards; }
+    
+    @keyframes driveAcross { 0% { left: -200px; } 100% { left: 120vw; } }
+    @keyframes driveToCenter { 0% { left: -200px; } 100% { left: calc(50% - 75px); } }
+    @keyframes fadeInText { to { opacity: 1; } }
+
+</style>
+</head>
+<body>
+
+    <div class="walker walker-1"><img src="bear.png" class="small-sticker" alt="cute"></div>
+    <div class="walker walker-2"><img src="bear.png" class="small-sticker" alt="cute"></div>
+    <div class="walker walker-3"><img src="bear.png" class="small-sticker" alt="cute"></div>
+    <div class="walker walker-4"><img src="bear.png" class="small-sticker" alt="cute"></div>
+    <div class="walker walker-5"><img src="bear.png" class="small-sticker" alt="cute"></div>
+    <div class="walker walker-6"><img src="bear.png" class="small-sticker" alt="cute"></div>
+
+    <div id="scene-1">
+        <img src="bear.png" class="main-sticker" alt="Main Sticker">
+        <h1 class="title">Happy Best Friend<br>Day!</h1>
+        <button class="btn" onclick="openBlurScene()">Tap Me!</button>
+    </div>
+
+    <div id="scene-container">
+        
+        <div class="blur-square" id="blur-box">
+            <div class="floating-text">Thank you for being you! ❤️</div>
+            <button class="btn gift-btn" onclick="openGift()">Tap for a Gift 🎁</button>
+        </div>
+
+        <div id="gift-view">
+            <img src="gift.png" class="gift-img" alt="Your Gift">
+            <div class="promise-text">Me jab Aunga apne hath pehnaunga ye</div>
+            <div class="simple-tap" onclick="openScootyScene()">Tap</div>
+        </div>
+
+    </div>
+
+    <div id="scene-4">
+        <div id="scooty-wrapper">
+            <img src="bike.png" alt="Delivery">
+        </div>
+        <div id="scooty-text">now have a surprise<br>wait for it</div>
+    </div>
+
+    <script>
+        function openBlurScene() {
+            document.getElementById("scene-1").style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById("scene-1").style.display = "none";
+                document.getElementById("scene-container").style.display = "flex";
+            }, 500);
+        }
+
+        function openGift() {
+            document.getElementById("blur-box").style.display = "none";
+            document.getElementById("gift-view").style.display = "flex";
+        }
+
+        function openScootyScene() {
+            document.getElementById("gift-view").style.display = "none";
+            document.getElementById("scene-4").style.display = "flex";
+
+            let scooty = document.getElementById("scooty-wrapper");
+            
+            scooty.classList.add("drive-pass");
+
+            setTimeout(() => {
+                scooty.classList.remove("drive-pass");
+                void scooty.offsetWidth; 
+                
+                scooty.classList.add("drive-stop");
+                
+                setTimeout(() => {
+                    document.getElementById("scooty-text").style.animation = "fadeInText 1s forwards";
+                }, 1500); 
+
+            }, 1600); 
+        }
+    </script>
+
+</body>
+</html>
